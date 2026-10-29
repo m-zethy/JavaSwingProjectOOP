@@ -23,6 +23,8 @@ public class JavaSwingProjectOOP {
             System.out.println("Josh's Computer Commit");
         }
         
+        System.out.println("Change made");
+        
     }
     
 }
