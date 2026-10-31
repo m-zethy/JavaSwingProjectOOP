@@ -57,7 +57,6 @@ public class FileAccountRepository {
 
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
-            ;p[kokjjuig]
             return new HashMap<Integer, BorrowerDetails>();
         }
     }
@@ -68,7 +67,7 @@ public class FileAccountRepository {
     // ==========================================
 
     // Save loan accounts
-    public void saveLoanAccounts(ArrayList<LoanAccountDetails> loanAccounts) {
+    public void saveLoanAccounts(HashMap<Integer, LoanAccountDetails> loanAccounts) {
 
         try (ObjectOutputStream output =
                 new ObjectOutputStream(new FileOutputStream(loanAccountFile))) {
@@ -82,22 +81,22 @@ public class FileAccountRepository {
 
     // Load loan accounts
     @SuppressWarnings("unchecked")
-    public ArrayList<LoanAccountDetails> loadLoanAccounts() {
+    public HashMap<Integer, LoanAccountDetails> loadLoanAccounts() {
 
         File file = new File(loanAccountFile);
 
         if (!file.exists()) {
-            return new ArrayList<>();
+            return new HashMap<Integer, LoanAccountDetails>();
         }
 
         try (ObjectInputStream input =
                 new ObjectInputStream(new FileInputStream(file))) {
 
-            return (ArrayList<LoanAccountDetails>) input.readObject();
+            return (HashMap<Integer, LoanAccountDetails>) input.readObject();
 
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
-            return new ArrayList<>();
+            return new HashMap<Integer, LoanAccountDetails>();
         }
     }
 
@@ -107,7 +106,7 @@ public class FileAccountRepository {
     // ==========================================
 
     public boolean updateLoanAccount(
-            ArrayList<LoanAccountDetails> loanAccounts,
+            HashMap<Integer, LoanAccountDetails> loanAccounts,
             LoanAccountDetails updatedAccount) {
 
         for (int i = 0; i < loanAccounts.size(); i++) {
@@ -115,7 +114,7 @@ public class FileAccountRepository {
             if (loanAccounts.get(i).getLoanAccountID()
                     == updatedAccount.getLoanAccountID()) {
 
-                loanAccounts.set(i, updatedAccount);
+                loanAccounts.put(i, updatedAccount);
 
                 saveLoanAccounts(loanAccounts);
 
@@ -132,18 +131,12 @@ public class FileAccountRepository {
     // ==========================================
 
     public boolean deleteLoanAccount(
-            ArrayList<LoanAccountDetails> loanAccounts,
+            HashMap<Integer, LoanAccountDetails> loanAccounts,
             int loanAccountID) {
 
-        boolean removed = loanAccounts.removeIf(
-                account -> account.getLoanAccountID() == loanAccountID
-        );
+        
 
-        if (removed) {
-            saveLoanAccounts(loanAccounts);
-        }
-
-        return removed;
+        return false;
     }
 
 }
