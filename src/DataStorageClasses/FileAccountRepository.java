@@ -100,44 +100,5 @@ public class FileAccountRepository {
         }
     }
 
-
-    // ==========================================
-    // UPDATE LOAN ACCOUNT
-    // ==========================================
-
-    public boolean updateLoanAccount(
-            HashMap<Integer, LoanAccountDetails> loanAccounts,
-            LoanAccountDetails updatedAccount) {
-
-        for (int i = 0; i < loanAccounts.size(); i++) {
-
-            if (loanAccounts.get(i).getLoanAccountID()
-                    == updatedAccount.getLoanAccountID()) {
-
-                loanAccounts.put(i, updatedAccount);
-
-                saveLoanAccounts(loanAccounts);
-
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-
-    // ==========================================
-    // DELETE LOAN ACCOUNT
-    // ==========================================
-
-    public boolean deleteLoanAccount(
-            HashMap<Integer, LoanAccountDetails> loanAccounts,
-            int loanAccountID) {
-
-        
-
-        return false;
-    }
-
 }
 

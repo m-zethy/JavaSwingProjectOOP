@@ -4,11 +4,12 @@
  */
 package DomainClasses;
 
+import java.time.LocalDate;
+
 /**
  *
  * @author joshuay.basan
  */
-
 
 public class LoanAccountDetails {
 
@@ -21,7 +22,7 @@ public class LoanAccountDetails {
     private double loanAccountTimeNumber = 0.0;
     private String loanAccountTimeType = "";
     private String loanAccountPaymentType = "";
-    private String loanAccountDateOfStart = "";
+    private LocalDate loanAccountDateOfStart;
     private String loanAccountLoanStatus = "";
 
     public LoanAccountDetails(
@@ -34,7 +35,7 @@ public class LoanAccountDetails {
         double loanAccountTimeNumber_temp,
         String loanAccountTimeType_temp,
         String loanAccountPaymentType_temp,
-        String loanAccountDateOfStart_temp,
+        LocalDate loanAccountDateOfStart_temp,
         String loanAccountLoanStatus_temp) {
 
         loanAccountID = loanAccountID_temp;
@@ -96,7 +97,7 @@ public class LoanAccountDetails {
     }
 
     // Date of Start
-    public String getLoanAccountDateOfStart() {
+    public LocalDate getLoanAccountDateOfStart() {
         return loanAccountDateOfStart;
     }
 

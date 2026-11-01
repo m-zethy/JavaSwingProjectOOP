@@ -5,6 +5,8 @@ package DomainClasses;
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 
+import java.time.LocalDate;
+
 /**
  *
  * @author joshuay.basan
@@ -18,6 +20,8 @@ public class BorrowerDetails {
     private String borrowerAddress = "";
     private String borrowerPhoneNo = "";
     private String borrowerEmailAddress = "";
+    private String borrowerStatus = "";
+    private LocalDate borrowerDateOfCreation;
     
     public BorrowerDetails(
         int borrowerID_temp, 
@@ -26,7 +30,9 @@ public class BorrowerDetails {
         char borrowerGender_temp, 
         String borrowerAddress_temp, 
         String borrowerPhoneNo_temp,
-        String borrowerEmailAddress_temp) {
+        String borrowerEmailAddress_temp,
+        String borrowerStatus_temp,
+        LocalDate borrowerDateOfCreation_temp) {
     
         borrowerID = borrowerID_temp;
         borrowerName = borrowerName_temp;
@@ -35,7 +41,8 @@ public class BorrowerDetails {
         borrowerAddress = borrowerAddress_temp;
         borrowerPhoneNo = borrowerPhoneNo_temp;
         borrowerEmailAddress = borrowerEmailAddress_temp;
-        
+        borrowerStatus = borrowerStatus_temp;
+        borrowerDateOfCreation = borrowerDateOfCreation_temp;
     }
     
     public int getBorrowerID() {
@@ -66,6 +73,14 @@ public class BorrowerDetails {
         return borrowerEmailAddress;
     }
     
+    public String getBorrowerStatus() {
+        return borrowerStatus;
+    }
+    
+    public LocalDate getBorrowerDateOfCreation() {
+        return borrowerDateOfCreation;
+    }
+    
     public void setBorrowerName(String newBorrowerName) {
         borrowerName = newBorrowerName;
     }
@@ -88,6 +103,10 @@ public class BorrowerDetails {
     
     public void setBorrowerEmailAddress(String newBorrowerEmailAddress) {
         borrowerEmailAddress = newBorrowerEmailAddress;
+    }
+    
+    public void setBorrowerStatus(String newBorrowerStatus) {
+        borrowerStatus = newBorrowerStatus;
     }
     
 }

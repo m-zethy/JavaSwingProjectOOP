@@ -9,6 +9,7 @@ import DataStorageClasses.*;
 
 import java.util.HashMap;
 import java.util.ArrayList;
+import java.time.LocalDate;
 
 /**
  *
@@ -36,7 +37,9 @@ public class BorrowerManagement {
         String borrowerPhoneNo_temp,
         String borrowerEmailAddress_temp) {
         
-        int borrowerID_temp = idGeneratorDeclaration.newIdGeneratorBorrower();
+        int borrowerID_temp = idGeneratorDeclaration.newIdGeneratorBorrower();      
+        String borrowerStatus_temp = "Inactive";
+        LocalDate borrowerDateOfCreation_temp = LocalDate.now();
         
         BorrowerDetails newBorrower = new BorrowerDetails(
             borrowerID_temp, 
@@ -45,24 +48,21 @@ public class BorrowerManagement {
             borrowerGender_temp, 
             borrowerAddress_temp, 
             borrowerPhoneNo_temp,
-            borrowerEmailAddress_temp);
+            borrowerEmailAddress_temp,
+            borrowerStatus_temp,
+            borrowerDateOfCreation_temp);
         
         borrowersContainer.put(borrowerID_temp, newBorrower);
     }
     
-    private boolean isInsideContainer(int borrowerID_temp) {
-        if (borrowersContainer.containsKey(borrowerID_temp)) return true;
-        else return false;
-    }
-    
-    public BorrowerDetails findBorrowerByID(int borrowerID_temp) {
-        if (isInsideContainer(borrowerID_temp)) {
+    public BorrowerDetails getBorrowerByID(int borrowerID_temp) {
+        if (borrowersContainer.containsKey(borrowerID_temp)) {
             return borrowersContainer.get(borrowerID_temp);
         }
         else return null;
     }
     
-    public ArrayList<BorrowerDetails> findBorrowerByName(String borrowerName_temp) {
+    public ArrayList<BorrowerDetails> getBorrowerByName(String borrowerName_temp) {
         ArrayList<BorrowerDetails> listOfBorrowers = new ArrayList<>();
         
         for (BorrowerDetails borrower : borrowersContainer.values()) {
@@ -73,7 +73,7 @@ public class BorrowerManagement {
             }
         }
         
-        if (listOfBorrowers.size() == 0) return null;
+        if (listOfBorrowers.isEmpty()) return null;
         else return listOfBorrowers;
     }
     
@@ -86,7 +86,7 @@ public class BorrowerManagement {
         String borrowerPhoneNo_temp,
         String borrowerEmailAddress_temp) {
     
-        if (!isInsideContainer(borrowerID_temp)) {
+        if (!borrowersContainer.containsKey(borrowerID_temp)) {
             // Notification Alert --- //
         }
         
@@ -94,6 +94,30 @@ public class BorrowerManagement {
         
         borrower.setBorrowerName(borrowerName_temp);
         borrower.setBorrowerAge(borrowerAge_temp);
+        borrower.setBorrowerGender(borrowerGender_temp);
+        borrower.setBorrowerAddress(borrowerAddress_temp);
+        borrower.setBorrowerPhoneNo(borrowerPhoneNo_temp);
+        borrower.setBorrowerEmailAddress(borrowerEmailAddress_temp);
+    }
+    
+    public void deleteBorrowerDetails(int borrowerID_temp) {
+        if (!borrowersContainer.containsKey(borrowerID_temp)) {} {
+            // Notification Alert --- //
+        }
+        
+        BorrowerDetails borrower = borrowersContainer.get(borrowerID_temp);
+        borrower = null;
+        
+        borrowersContainer.remove(borrowerID_temp);
+    }
+
+    public void changeBorrowerStatus(int borrowerID_temp, String newBorrowerStatus) {
+        if (!borrowersContainer.containsKey(borrowerID_temp)) {} {
+            // Notification Alert --- //
+        }
+        
+        BorrowerDetails borrower = borrowersContainer.get(borrowerID_temp);
+        borrower.setBorrowerStatus(newBorrowerStatus);
     }
     
 }
