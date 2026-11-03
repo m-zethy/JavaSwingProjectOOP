@@ -4,30 +4,14 @@
  */
 package javaswingprojectoop;
 
-/**
- *
- * @author Mohammad Dimalanta
- */
+import GUI.*;
+import ManagementClasses.*;
+
 public class JavaSwingProjectOOP {
 
-    /**
-     * @param args the command line arguments
-     */
     public static void main(String[] args) {
         
-        for (int i = 0; i < 10; i++) {
-            System.out.println("Hello World!");
-        }
         
-        for (int i = 0; i < 10; i++) {
-            System.out.println("Josh's Computer Commit");
-        }
-        
-        System.out.println("Change made");
-        
-        System.out.println("MOhammad Changes");
-        
-        System.out.println("Khyle changes");
         
     }
     
