@@ -3,13 +3,13 @@ package GUI;
 import java.awt.Dimension;
 import javax.swing.JFrame;
 import javax.swing.JTabbedPane;
-import javax.swing.SwingUtilities;
 
 public class MainFrame_New extends JFrame {
     
     private JTabbedPane tabbedPane;
-    
+
     public MainFrame_New() {
+                
         initializeFrame();
         initializeComponents();
         addComponents();
@@ -38,9 +38,4 @@ public class MainFrame_New extends JFrame {
         add(tabbedPane);
     }
     
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            new MainFrame_New().setVisible(true);
-        });
-    }
 }

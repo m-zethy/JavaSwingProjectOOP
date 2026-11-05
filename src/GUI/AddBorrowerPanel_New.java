@@ -1,11 +1,15 @@
-
 package GUI;
+
+import ManagementClasses.*;
 
 import java.awt.*;
 import javax.swing.*;
+import java.text.*;
 
 public class AddBorrowerPanel_New extends JPanel {
-
+    
+    private BorrowerAccountPanel_New borrowerAccountPanel;
+    
     // Main Sections
     private JPanel headerPanel;
     private JPanel borrowerDetailsPanel;
@@ -47,8 +51,10 @@ public class AddBorrowerPanel_New extends JPanel {
     private JButton createAccount;
     private JButton cancelCreation;
 
-    public AddBorrowerPanel_New() {
+    public AddBorrowerPanel_New(BorrowerAccountPanel_New borrowerAccountPanel) {
 
+        this.borrowerAccountPanel = borrowerAccountPanel;
+        
         setLayout(new BorderLayout(10, 15));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -56,6 +62,7 @@ public class AddBorrowerPanel_New extends JPanel {
         initializeHeader();
         initializeBorrowerDetails();
         initializeFooter();
+        initializeEvents();
 
         add(headerPanel, BorderLayout.NORTH);
         add(borrowerDetailsPanel, BorderLayout.CENTER);
@@ -74,9 +81,9 @@ public class AddBorrowerPanel_New extends JPanel {
         address = new JLabel("Home Address:");
         phoneNo = new JLabel("Phone Number:");
         emailAddress = new JLabel("Email Address:");
-
+        
         txtName = new JTextField(25);
-        txtAge = new JTextField(5);
+        txtAge = new JTextField(15);
         txtAddress = new JTextArea(3, 25);
         txtPhoneNo = new JTextField(15);
         txtEmailAddress = new JTextField(25);
@@ -178,5 +185,39 @@ public class AddBorrowerPanel_New extends JPanel {
 
         footerPanel.add(cancelCreation);
         footerPanel.add(createAccount);
+    }
+    
+    public void initializeEvents() {
+    
+        createAccount.addActionListener(e -> {
+            
+            String name = txtName.getText();
+            String age = txtAge.getText();
+            int newAge = Integer.parseInt(age);
+            
+            char gender = ' ';
+            if (radBtnMale.isSelected()) {
+                gender = 'M';
+            }
+            else if (radBtnFemale.isSelected()){
+                gender = 'F';
+            }
+            
+            String address = txtAddress.getText();
+            String phoneNo = txtPhoneNo.getText();
+            String emailAddress = txtEmailAddress.getText();
+            
+            
+            borrowerAccountPanel.createAccount_temp(name, newAge, gender, address, phoneNo, emailAddress);
+            
+            Window window = SwingUtilities.getWindowAncestor(this);
+            window.dispose();
+        });
+        
+        cancelCreation.addActionListener(e -> {
+                        
+            Window window = SwingUtilities.getWindowAncestor(this);
+            window.dispose();
+        });
     }
 }

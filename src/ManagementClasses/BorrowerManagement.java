@@ -10,19 +10,43 @@ import java.time.LocalDate;
 
 public class BorrowerManagement {
     
-    public static HashMap<Integer, BorrowerDetails> borrowersContainer;
-    public static FileAccountRepository accountDeclarations;
-    public static IdGenerator idGeneratorDeclaration;
+    private static HashMap<Integer, BorrowerDetails> borrowersContainer;
+    private static FileAccountRepository accountDeclarations;
+    private static IdGenerator idGeneratorDeclaration;
     
-    public BorrowerManagement () {
+    public BorrowerManagement() {
         borrowersContainer = new HashMap<>();
         accountDeclarations = new FileAccountRepository();
         idGeneratorDeclaration = new IdGenerator();
         
         borrowersContainer.putAll(accountDeclarations.loadBorrowers());
     }
-   
-    public void createBorrowerAccount( 
+    
+    public String getBorrowerName_temp(int borrowerID) {
+        BorrowerDetails borrower = borrowersContainer.get(borrowerID);
+        
+        return borrower.getBorrowerName();
+    }
+    public int getBorrowerAge_temp(int borrowerID) {
+        BorrowerDetails borrower = borrowersContainer.get(borrowerID);
+        
+        return borrower.getBorrowerAge();
+    }
+    public char getBorrowerGender_temp(int borrowerID) {
+        BorrowerDetails borrower = borrowersContainer.get(borrowerID);
+        
+        return borrower.getBorrowerGender();
+    }
+    public void saveBorrowerFile_temp() {
+        accountDeclarations.saveBorrowers(borrowersContainer);
+    }
+    public String getBorrowerStatus(int borrowerID) {
+        BorrowerDetails borrower = borrowersContainer.get(borrowerID);
+        
+        return borrower.getBorrowerStatus();
+    }
+    
+    public int createBorrowerAccount( 
         String borrowerName_temp, 
         int borrowerAge_temp, 
         char borrowerGender_temp, 
@@ -46,6 +70,8 @@ public class BorrowerManagement {
             borrowerDateOfCreation_temp);
         
         borrowersContainer.put(borrowerID_temp, newBorrower);
+        
+        return borrowerID_temp;
     }
     
     public BorrowerDetails getBorrowerByID(int borrowerID_temp) {
@@ -111,6 +137,11 @@ public class BorrowerManagement {
         
         BorrowerDetails borrower = borrowersContainer.get(borrowerID_temp);
         borrower.setBorrowerStatus(newBorrowerStatus);
+    }
+    
+    public HashMap<Integer, BorrowerDetails> getAllBorrowers() {
+        
+        return borrowersContainer;
     }
     
 }

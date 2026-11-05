@@ -77,6 +77,8 @@ public class BorrowerCard extends JPanel {
 
         // Make the card selectable
         addSelectionListener(this);
+        
+
     }
 
     private void initializeComponents() {

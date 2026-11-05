@@ -1,17 +1,9 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package DomainClasses;
 
 import java.time.LocalDate;
+import java.io.Serializable;
 
-/**
- *
- * @author joshuay.basan
- */
-
-public class LoanAccountDetails {
+public class LoanAccountDetails implements Serializable {
 
     private int loanAccountID = 0;
     private int loanAccountBorrowerID = 0;
