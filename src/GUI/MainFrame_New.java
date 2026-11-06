@@ -9,7 +9,7 @@ import ManagementClasses.*;
 
 public class MainFrame_New extends JFrame {
 
-    private JTabbedPane tabbedPane;
+    private static JTabbedPane tabbedPane;
 
     // Management Classes
     private BorrowerManagement borrowerManagement;
@@ -84,5 +84,10 @@ public class MainFrame_New extends JFrame {
         );
 
         add(tabbedPane);
+    }
+    
+    public static JTabbedPane getTabbedPane() {
+        
+        return tabbedPane;
     }
 }

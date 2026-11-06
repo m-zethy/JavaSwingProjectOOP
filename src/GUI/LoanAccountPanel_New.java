@@ -6,11 +6,15 @@ import DomainClasses.*;
 
 import java.awt.*;
 import javax.swing.*;
+import javax.swing.event.*;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.ArrayList;
 
 public class LoanAccountPanel_New extends JPanel {
-
+    
+    private ArrayList<LoanAccountCard> allLoanAccountCards;
+    
     private JPanel headerPanel;
     private JPanel titlePanel;
     private JPanel searchPanel;
@@ -20,7 +24,6 @@ public class LoanAccountPanel_New extends JPanel {
     // Header components
     private JLabel titleLabel;
     private JTextField searchField;
-    private JButton searchButton;
 
     // Loan account list components
     private JScrollPane scrollPane;
@@ -35,6 +38,7 @@ public class LoanAccountPanel_New extends JPanel {
     public LoanAccountPanel_New() {
 
         loanAccountManagement = new LoanAccountManagement();
+        allLoanAccountCards = new ArrayList<>();
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -79,8 +83,6 @@ public class LoanAccountPanel_New extends JPanel {
             "Search by loan account ID"
         );
 
-        searchButton = new JButton("Search");
-
         accountCountLabel = new JLabel("Total Loan Accounts: 0");
         addAccountButton = new JButton("+ Add Loan Account");
     }
@@ -91,7 +93,6 @@ public class LoanAccountPanel_New extends JPanel {
 
         searchPanel.add(new JLabel("Search:"));
         searchPanel.add(searchField);
-        searchPanel.add(searchButton);
 
         headerPanel.add(titlePanel, BorderLayout.WEST);
         headerPanel.add(searchPanel, BorderLayout.EAST);
@@ -131,7 +132,7 @@ public class LoanAccountPanel_New extends JPanel {
                 String.valueOf(loanAccount.getLoanAccountID());
 
             addLoanAccountCard(
-                "L" + loanAccountID,
+                loanAccountID,
                 loanAccount.getLoanAccountPrincipalAmount(),
                 loanAccount.getLoanAccountDateOfStart().toString(),
                 String.valueOf(loanAccount.getLoanAccountBorrowerID()),
@@ -157,6 +158,59 @@ public class LoanAccountPanel_New extends JPanel {
             dialog.add(new AddLoanAccountPanel_New(this));
             dialog.setVisible(true);
         });
+        
+        searchField.getDocument().addDocumentListener(
+            new DocumentListener() {
+                @Override
+                public void insertUpdate(DocumentEvent e) {
+                    searchLoanAccount();
+                }
+
+                @Override
+                public void removeUpdate(DocumentEvent e) {
+                    searchLoanAccount();
+                }
+
+                @Override
+                public void changedUpdate(DocumentEvent e) {
+                    searchLoanAccount();
+                }
+            }
+        );
+    }
+    
+    private void searchLoanAccount() {
+    
+        String searchText = searchField.getText()
+            .trim()
+            .toLowerCase();
+
+        loanAccountListPanel.removeAll();
+
+        if (searchText.isBlank()) {
+
+            // Display all borrower cards
+            for (LoanAccountCard card : allLoanAccountCards) {
+                loanAccountListPanel.add(card);
+                loanAccountListPanel.add(Box.createVerticalStrut(10));
+            }
+
+        } else {
+
+            // Display only matching borrower cards
+            for (LoanAccountCard card : allLoanAccountCards) {
+
+                if (card.getLoanAccountCardID().trim().toLowerCase().contains(searchText) ||
+                    card.getLoanAccountCardBorrowerID().trim().toLowerCase().contains(searchText)) {
+
+                    loanAccountListPanel.add(card);
+                    loanAccountListPanel.add(Box.createVerticalStrut(10));
+                }
+            }
+        }
+
+        loanAccountListPanel.revalidate();
+        loanAccountListPanel.repaint();
     }
 
     public void createAccount_temp(
@@ -190,7 +244,7 @@ public class LoanAccountPanel_New extends JPanel {
 
         // Add newly created loan account card
         addLoanAccountCard(
-            "L" + loanAccountID_temp,
+            String.valueOf(loanAccountID_temp),
             loanAccountPrincipalAmount_temp,
             loanAccountManagement.getLoanAccountDate_temp(
                 loanAccountID_temp
@@ -233,6 +287,8 @@ public class LoanAccountPanel_New extends JPanel {
         loanAccountCard.setSelectionAction(() -> {
             selectLoanAccountCard(loanAccountCard);
         });
+        
+        allLoanAccountCards.add(loanAccountCard);
     }
 
     // Updates the total number of loan account cards

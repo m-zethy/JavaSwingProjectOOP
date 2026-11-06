@@ -1,5 +1,6 @@
-
 package GUI;
+
+import ManagementClasses.*;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -29,7 +30,6 @@ public class LoanAccountCard extends JPanel {
 
     // Action buttons
     private JButton expandButton;
-    private JButton deleteButton;
 
     private boolean selected = false;
     private Runnable selectionAction;
@@ -66,6 +66,7 @@ public class LoanAccountCard extends JPanel {
         initializeComponents();
         initializeInformation();
         initializeActions();
+        initializeEvents();
 
         add(informationPanel, BorderLayout.CENTER);
         add(actionPanel, BorderLayout.EAST);
@@ -89,7 +90,7 @@ public class LoanAccountCard extends JPanel {
             new FlowLayout(FlowLayout.CENTER)
         );
 
-        idLabel = new JLabel(loanAccountID);
+        idLabel = new JLabel("L" + loanAccountID);
         idLabel.setFont(
             new Font("Arial", Font.BOLD, 16)
         );
@@ -115,7 +116,6 @@ public class LoanAccountCard extends JPanel {
         );
 
         expandButton = new JButton("Expand");
-        deleteButton = new JButton("Delete");
     }
 
     private void initializeInformation() {
@@ -133,7 +133,17 @@ public class LoanAccountCard extends JPanel {
     private void initializeActions() {
 
         actionPanel.add(expandButton);
-        actionPanel.add(deleteButton);
+    }
+    
+    private void initializeEvents() {
+    
+        expandButton.addActionListener(e -> {
+            
+            ExpandLoanAccount_New expandedPanel = new ExpandLoanAccount_New(new PaymentsManagement(new LoanAccountManagement()), new LoanAccountManagement(), this);
+            
+            MainFrame_New.getTabbedPane().addTab("L" + this.getLoanAccountCardID(), expandedPanel);
+            MainFrame_New.getTabbedPane().setSelectedComponent(expandedPanel);
+        });
     }
 
     // Attach selection behavior to the card and its children
@@ -206,5 +216,13 @@ public class LoanAccountCard extends JPanel {
 
         revalidate();
         repaint();
+    }
+    
+    public String getLoanAccountCardID() {
+        return loanAccountID;
+    }
+    
+    public String getLoanAccountCardBorrowerID() {
+        return String.valueOf(borrowerID);
     }
 }

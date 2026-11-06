@@ -6,10 +6,14 @@ import DomainClasses.*;
 
 import java.awt.*;
 import javax.swing.*;
+import javax.swing.event.*;
 import java.util.HashMap;
+import java.util.ArrayList;
 
 public class BorrowerAccountPanel_New extends JPanel {
-
+    
+    private ArrayList<BorrowerCard> allBorrowerCards;
+    
     // Main sections
     private JPanel headerPanel;
     private JPanel titlePanel;
@@ -20,7 +24,6 @@ public class BorrowerAccountPanel_New extends JPanel {
     // Header components
     private JLabel titleLabel;
     private JTextField searchField;
-    private JButton searchButton;
 
     // Borrower list components
     private JScrollPane scrollPane;
@@ -35,6 +38,7 @@ public class BorrowerAccountPanel_New extends JPanel {
     public BorrowerAccountPanel_New() {
 
         borrowerManagement = new BorrowerManagement();
+        allBorrowerCards = new ArrayList<>();
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -79,8 +83,6 @@ public class BorrowerAccountPanel_New extends JPanel {
             "Search by borrower ID or name"
         );
 
-        searchButton = new JButton("Search");
-
         accountCountLabel = new JLabel("Total Borrowers: 0");
         addAccountButton = new JButton("+ Add Borrower");
     }
@@ -91,7 +93,6 @@ public class BorrowerAccountPanel_New extends JPanel {
 
         searchPanel.add(new JLabel("Search:"));
         searchPanel.add(searchField);
-        searchPanel.add(searchButton);
 
         headerPanel.add(titlePanel, BorderLayout.WEST);
         headerPanel.add(searchPanel, BorderLayout.EAST);
@@ -166,8 +167,61 @@ public class BorrowerAccountPanel_New extends JPanel {
             dialog.add(new AddBorrowerPanel_New(this));
             dialog.setVisible(true);
         });
-    }
+        
+        searchField.getDocument().addDocumentListener(
+            new DocumentListener() {
+                @Override
+                public void insertUpdate(DocumentEvent e) {
+                    searchBorrower();
+                }
 
+                @Override
+                public void removeUpdate(DocumentEvent e) {
+                    searchBorrower();
+                }
+
+                @Override
+                public void changedUpdate(DocumentEvent e) {
+                    searchBorrower();
+                }
+            }
+        );
+    }
+    
+    private void searchBorrower() {
+
+        String searchText = searchField.getText()
+            .trim()
+            .toLowerCase();
+
+        borrowerListPanel.removeAll();
+
+        if (searchText.isBlank()) {
+
+            // Display all borrower cards
+            for (BorrowerCard card : allBorrowerCards) {
+                borrowerListPanel.add(card);
+                borrowerListPanel.add(Box.createVerticalStrut(10));
+            }
+
+        } else {
+
+            // Display only matching borrower cards
+            for (BorrowerCard card : allBorrowerCards) {
+
+                if (card.getBorrowerCardID().trim().toLowerCase().contains(searchText) ||
+                    card.getBorrowerCardName().trim().toLowerCase().contains(searchText)) {
+
+                    borrowerListPanel.add(card);
+                    borrowerListPanel.add(Box.createVerticalStrut(10));
+                }
+            }
+        }
+
+        borrowerListPanel.revalidate();
+        borrowerListPanel.repaint();
+    }
+    
     public void createAccount_temp(
         String borrowerName_temp,
         int borrowerAge_temp,
@@ -373,6 +427,8 @@ public class BorrowerAccountPanel_New extends JPanel {
         borrowerCard.setSelectionAction(() -> {
             selectBorrowerCard(borrowerCard);
         });
+        
+        allBorrowerCards.add(borrowerCard);
     }
 
     // Updates the total number of borrower cards
@@ -384,7 +440,7 @@ public class BorrowerAccountPanel_New extends JPanel {
 
             if (component instanceof BorrowerCard) {
                 totalBorrowers++;
-            }
+            }   
         }
 
         accountCountLabel.setText(

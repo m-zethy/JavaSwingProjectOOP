@@ -1,4 +1,3 @@
-
 package GUI;
 
 import java.awt.*;
@@ -29,11 +28,11 @@ public class BorrowerCard extends JPanel {
 
     // Action buttons
     private JButton expandButton;
-    private JButton deleteButton;
 
     private boolean selected = false;
     private Runnable selectionAction;
 
+    // Constructor 
     public BorrowerCard(
         String borrowerID,
         String fullName,
@@ -78,6 +77,7 @@ public class BorrowerCard extends JPanel {
         initializeComponents();
         initializeInformation();
         initializeActions();
+        initializeEvents();
 
         add(informationPanel, BorderLayout.CENTER);
         add(actionPanel, BorderLayout.EAST);
@@ -222,7 +222,6 @@ public class BorrowerCard extends JPanel {
         );
 
         expandButton = new JButton("Expand");
-        deleteButton = new JButton("Delete");
     }
 
     private void initializeInformation() {
@@ -240,7 +239,17 @@ public class BorrowerCard extends JPanel {
     private void initializeActions() {
 
         actionPanel.add(expandButton);
-        actionPanel.add(deleteButton);
+    }
+    
+    private void initializeEvents() {
+    
+        expandButton.addActionListener(e -> {
+            
+            ExpandBorrower_New expandedPanel = new ExpandBorrower_New(this);
+            
+            MainFrame_New.getTabbedPane().addTab(this.getBorrowerCardName() + " - B" + this.getBorrowerCardID(), expandedPanel);
+            MainFrame_New.getTabbedPane().setSelectedComponent(expandedPanel);
+        });
     }
 
     // Select or deselect this borrower card
@@ -310,5 +319,13 @@ public class BorrowerCard extends JPanel {
 
         revalidate();
         repaint();
+    }
+    
+    public String getBorrowerCardID() {
+        return borrowerID;
+    }
+    
+    public String getBorrowerCardName() {
+        return fullName;
     }
 }
