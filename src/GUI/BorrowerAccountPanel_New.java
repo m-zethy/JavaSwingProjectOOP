@@ -1,17 +1,15 @@
+
 package GUI;
 
 import ManagementClasses.*;
 import DomainClasses.*;
 
 import java.awt.*;
-import java.awt.event.*;
 import javax.swing.*;
 import java.util.HashMap;
 
 public class BorrowerAccountPanel_New extends JPanel {
-    
-    private int borrowerAccountsCount = 0;
-    
+
     // Main sections
     private JPanel headerPanel;
     private JPanel titlePanel;
@@ -30,14 +28,14 @@ public class BorrowerAccountPanel_New extends JPanel {
     // Account count
     private JLabel accountCountLabel;
     private JButton addAccountButton;
-    
-    public BorrowerManagement borrowerManagement; 
+
+    public BorrowerManagement borrowerManagement;
     private BorrowerCard selectedBorrowerCard;
 
     public BorrowerAccountPanel_New() {
-        
+
         borrowerManagement = new BorrowerManagement();
-        
+
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -121,71 +119,181 @@ public class BorrowerAccountPanel_New extends JPanel {
         footerPanel.add(accountCountLabel, BorderLayout.WEST);
         footerPanel.add(addAccountButton, BorderLayout.EAST);
     }
-    
+
     private void initializeExistingBorrowers() {
-    
-        HashMap<Integer, BorrowerDetails> allBorrowers = borrowerManagement.getAllBorrowers();
-        borrowerAccountsCount = allBorrowers.size();
-        
+
+        HashMap<Integer, BorrowerDetails> allBorrowers =
+            borrowerManagement.getAllBorrowers();
+
+        if (allBorrowers == null) {
+            return;
+        }
+
         for (BorrowerDetails borrower : allBorrowers.values()) {
-            
-            String borrowerID = String.valueOf(borrower.getBorrowerID());
-            
-            addBorrowerCard(borrowerID,
+
+            if (borrower == null) {
+                continue;
+            }
+
+            String borrowerID =
+                String.valueOf(borrower.getBorrowerID());
+
+            addBorrowerCard(
+                borrowerID,
                 borrower.getBorrowerName(),
                 borrower.getBorrowerPhoneNo(),
                 borrower.getBorrowerEmailAddress(),
                 borrower.getBorrowerAddress(),
                 borrower.getBorrowerStatus(),
-                1);
+                1
+            );
         }
     }
-    
+
     private void initializeEvents() {
-    
+
         addAccountButton.addActionListener(e -> {
-            
+
             JDialog dialog = new JDialog(
                 SwingUtilities.getWindowAncestor(this),
-                "Add borrower Account",
-                Dialog.ModalityType.APPLICATION_MODAL);
-            
+                "Add Borrower Account",
+                Dialog.ModalityType.APPLICATION_MODAL
+            );
+
             dialog.setSize(700, 600);
             dialog.setLocationRelativeTo(this);
-            
+
             dialog.add(new AddBorrowerPanel_New(this));
             dialog.setVisible(true);
         });
     }
-    
+
     public void createAccount_temp(
-        String borrowerName_temp, 
-        int borrowerAge_temp, 
-        char borrowerGender_temp, 
-        String borrowerAddress_temp, 
+        String borrowerName_temp,
+        int borrowerAge_temp,
+        char borrowerGender_temp,
+        String borrowerAddress_temp,
         String borrowerPhoneNo_temp,
         String borrowerEmailAddress_temp) {
-    
+
+        // Validate management object
+        if (borrowerManagement == null) {
+            throw new IllegalStateException(
+                "Borrower management is not initialized."
+            );
+        }
+
+        // Validate borrower name
+        if (borrowerName_temp == null ||
+            borrowerName_temp.trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                "Borrower name cannot be empty."
+            );
+        }
+
+        // Validate age
+        if (borrowerAge_temp < 18 || borrowerAge_temp > 120) {
+            throw new IllegalArgumentException(
+                "Borrower must be between 18 and 120 years old."
+            );
+        }
+
+        // Validate gender
+        if (borrowerGender_temp != 'M' &&
+            borrowerGender_temp != 'm' &&
+            borrowerGender_temp != 'F' &&
+            borrowerGender_temp != 'f') {
+
+            throw new IllegalArgumentException(
+                "Invalid borrower gender."
+            );
+        }
+
+        // Validate address
+        if (borrowerAddress_temp == null ||
+            borrowerAddress_temp.trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                "Borrower address cannot be empty."
+            );
+        }
+
+        // Validate phone number
+        if (borrowerPhoneNo_temp == null ||
+            borrowerPhoneNo_temp.trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                "Borrower phone number cannot be empty."
+            );
+        }
+
+        if (!borrowerPhoneNo_temp.trim().matches(
+            "[0-9+()\\-\\s]+"
+        )) {
+            throw new IllegalArgumentException(
+                "Phone number contains invalid characters."
+            );
+        }
+
+        String digitsOnly =
+            borrowerPhoneNo_temp.trim().replaceAll("\\D", "");
+
+        if (digitsOnly.length() < 7 || digitsOnly.length() > 15) {
+            throw new IllegalArgumentException(
+                "Phone number must contain 7 to 15 digits."
+            );
+        }
+
+        // Validate email
+        if (borrowerEmailAddress_temp == null ||
+            borrowerEmailAddress_temp.trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                "Borrower email address cannot be empty."
+            );
+        }
+
+        if (!borrowerEmailAddress_temp.trim().matches(
+            "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+        )) {
+            throw new IllegalArgumentException(
+                "Please enter a valid email address."
+            );
+        }
+
+        // Create borrower account
         int borrowerID_temp = borrowerManagement.createBorrowerAccount(
-            borrowerName_temp, 
+            borrowerName_temp.trim(),
             borrowerAge_temp,
-            borrowerGender_temp,
-            borrowerAddress_temp,
-            borrowerPhoneNo_temp,
-            borrowerEmailAddress_temp);
-        
+            Character.toUpperCase(borrowerGender_temp),
+            borrowerAddress_temp.trim(),
+            borrowerPhoneNo_temp.trim(),
+            borrowerEmailAddress_temp.trim()
+        );
+
+        // Validate generated ID
+        if (borrowerID_temp <= 0) {
+            throw new IllegalStateException(
+                "A valid borrower ID was not generated."
+            );
+        }
+
+        // Save borrower data
         borrowerManagement.saveBorrowerFile_temp();
-        
+
+        // Add borrower card after successful creation and saving
         addBorrowerCard(
             String.valueOf(borrowerID_temp),
-            borrowerName_temp,
-            borrowerPhoneNo_temp,
-            borrowerEmailAddress_temp,
-            borrowerAddress_temp,
+            borrowerName_temp.trim(),
+            borrowerPhoneNo_temp.trim(),
+            borrowerEmailAddress_temp.trim(),
+            borrowerAddress_temp.trim(),
             borrowerManagement.getBorrowerStatus(borrowerID_temp),
-            1);
+            1
+        );
     }
-    
+
     // Adds a borrower card to the list
     public void addBorrowerCard(
         String borrowerID,
@@ -194,8 +302,55 @@ public class BorrowerAccountPanel_New extends JPanel {
         String emailAddress,
         String address,
         String status,
-        int loanCount
-    ) {
+        int loanCount) {
+
+        if (borrowerID == null ||
+            borrowerID.trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                "Borrower ID cannot be empty."
+            );
+        }
+
+        if (fullName == null || fullName.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                "Borrower name cannot be empty."
+            );
+        }
+
+        if (contactNumber == null ||
+            contactNumber.trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                "Contact number cannot be empty."
+            );
+        }
+
+        if (emailAddress == null ||
+            emailAddress.trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                "Email address cannot be empty."
+            );
+        }
+
+        if (address == null || address.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                "Address cannot be empty."
+            );
+        }
+
+        if (status == null || status.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                "Borrower status cannot be empty."
+            );
+        }
+
+        if (loanCount < 0) {
+            throw new IllegalArgumentException(
+                "Loan count cannot be negative."
+            );
+        }
 
         BorrowerCard borrowerCard = new BorrowerCard(
             borrowerID,
@@ -208,14 +363,13 @@ public class BorrowerAccountPanel_New extends JPanel {
         );
 
         borrowerListPanel.add(borrowerCard);
-
         borrowerListPanel.add(Box.createVerticalStrut(10));
 
         updateAccountCount();
 
         borrowerListPanel.revalidate();
         borrowerListPanel.repaint();
-        
+
         borrowerCard.setSelectionAction(() -> {
             selectBorrowerCard(borrowerCard);
         });
@@ -226,7 +380,6 @@ public class BorrowerAccountPanel_New extends JPanel {
 
         int totalBorrowers = 0;
 
-        // Count only BorrowerCard components
         for (Component component : borrowerListPanel.getComponents()) {
 
             if (component instanceof BorrowerCard) {
@@ -238,18 +391,18 @@ public class BorrowerAccountPanel_New extends JPanel {
             "Total Borrowers: " + totalBorrowers
         );
     }
-    
+
     public void selectBorrowerCard(BorrowerCard card) {
+
+        if (card == null) {
+            return;
+        }
 
         if (selectedBorrowerCard != null) {
             selectedBorrowerCard.setSelected(false);
         }
 
         selectedBorrowerCard = card;
-
-        if (selectedBorrowerCard != null) {
-            selectedBorrowerCard.setSelected(true);
-        }
+        selectedBorrowerCard.setSelected(true);
     }
-    
 }

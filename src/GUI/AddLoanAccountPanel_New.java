@@ -1,11 +1,19 @@
 
 package GUI;
 
+import ManagementClasses.BorrowerManagement;
+
 import java.awt.*;
-import java.text.SimpleDateFormat;
 import javax.swing.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 public class AddLoanAccountPanel_New extends JPanel {
+
+    private LoanAccountPanel_New loanAccountPanel;
+
+    private DateTimeFormatter formatter =
+        DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
     // Main Sections
     private JPanel headerPanel;
@@ -38,17 +46,21 @@ public class AddLoanAccountPanel_New extends JPanel {
     private JComboBox<String> cboBorrower;
     private JTextField txtPrincipalAmount;
     private JComboBox<String> cboInterestType;
-    private JComboBox<String> cboInterestRate;
+    private JTextField txtInterestRate;
     private JTextField txtTime;
     private JComboBox<String> cboTimeUnit;
-    private JFormattedTextField txtDate;
+    private JTextField txtDate;
     private JComboBox<String> cboLoanStatus;
 
     // Buttons
     private JButton createAccount;
     private JButton cancelCreation;
 
-    public AddLoanAccountPanel_New() {
+    public AddLoanAccountPanel_New(
+        LoanAccountPanel_New loanAccountPanel
+    ) {
+
+        this.loanAccountPanel = loanAccountPanel;
 
         setLayout(new BorderLayout(10, 15));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -57,6 +69,7 @@ public class AddLoanAccountPanel_New extends JPanel {
         initializeHeader();
         initializeLoanDetails();
         initializeFooter();
+        initializeEvents();
 
         add(headerPanel, BorderLayout.NORTH);
         add(loanDetailsPanel, BorderLayout.CENTER);
@@ -79,46 +92,42 @@ public class AddLoanAccountPanel_New extends JPanel {
         date = new JLabel("Date:");
         loanStatus = new JLabel("Loan Status:");
 
-        // Input Components
+        // Borrower Selection
         cboBorrower = new JComboBox<>();
-        cboBorrower.addItem("Select borrower");
+        cboBorrower.addItem("");
 
+        for (String borrower : BorrowerManagement.getBorrowerID_Name()) {
+            cboBorrower.addItem(borrower);
+        }
+
+        // Principal Amount
         txtPrincipalAmount = new JTextField(25);
 
+        // Interest Type
         cboInterestType = new JComboBox<>(
-            new String[]{"Select interest type", "Simple Interest", "Compound Interest"}
+            new String[]{"", "Simple Interest", "Compound Interest"}
         );
 
-        cboInterestRate = new JComboBox<>(
-            new String[]{"Select interest rate"}
-        );
+        // Interest Rate
+        txtInterestRate = new JTextField(25);
 
+        // Time
         txtTime = new JTextField(10);
 
         cboTimeUnit = new JComboBox<>(
-            new String[]{"Months", "Weeks", "Years"}
+            new String[]{"", "Months", "Weeks", "Years"}
         );
 
-        txtDate = new JFormattedTextField(
-            new SimpleDateFormat("MM/dd/yyyy")
-        );
-        txtDate.setColumns(25);
-        txtDate.setValue(new java.util.Date());
+        // Date
+        txtDate = new JTextField(25);
+        txtDate.setText(LocalDate.now().format(formatter));
 
+        // Loan Status
         cboLoanStatus = new JComboBox<>(
-            new String[]{"Select loan status", "Pending", "Active", "Completed", "Overdue"}
+            new String[]{"", "Pending", "Active", "Completed", "Overdue"}
         );
 
         // Subsection Panels
-        borrowerPanel = new JPanel();
-        principalAmountPanel = new JPanel();
-        interestTypePanel = new JPanel();
-        interestRatePanel = new JPanel();
-        timePanel = new JPanel();
-        datePanel = new JPanel();
-        loanStatusPanel = new JPanel();
-
-        // Create Input Rows
         borrowerPanel = createInputRow(borrower, cboBorrower);
 
         principalAmountPanel = createInputRow(
@@ -130,7 +139,7 @@ public class AddLoanAccountPanel_New extends JPanel {
         );
 
         interestRatePanel = createInputRow(
-            interestRate, cboInterestRate
+            interestRate, txtInterestRate
         );
 
         datePanel = createInputRow(date, txtDate);
@@ -140,11 +149,13 @@ public class AddLoanAccountPanel_New extends JPanel {
         );
 
         // Time Panel
-        timePanel.setLayout(new BorderLayout(10, 5));
+        timePanel = new JPanel(new BorderLayout(10, 5));
 
         time.setPreferredSize(new Dimension(120, 30));
 
-        JPanel timeInputPanel = new JPanel(new GridLayout(1, 2, 10, 0));
+        JPanel timeInputPanel = new JPanel(
+            new GridLayout(1, 2, 10, 0)
+        );
 
         timeInputPanel.add(txtTime);
         timeInputPanel.add(cboTimeUnit);
@@ -163,7 +174,10 @@ public class AddLoanAccountPanel_New extends JPanel {
         cancelCreation = new JButton("Cancel");
     }
 
-    private JPanel createInputRow(JLabel label, JComponent input) {
+    private JPanel createInputRow(
+        JLabel label,
+        JComponent input
+    ) {
 
         JPanel panel = new JPanel(new BorderLayout(15, 5));
 
@@ -236,5 +250,162 @@ public class AddLoanAccountPanel_New extends JPanel {
 
         footerPanel.add(cancelCreation);
         footerPanel.add(createAccount);
+    }
+
+    private void initializeEvents() {
+
+        createAccount.addActionListener(e -> {
+
+            try {
+
+                // Borrower
+                String selectedBorrower =
+                    String.valueOf(cboBorrower.getSelectedItem());
+
+                if (selectedBorrower.isBlank()) {
+                    throw new IllegalArgumentException(
+                        "Please select a borrower."
+                    );
+                }
+
+                // Expected format: ID - Name
+                String[] borrowerDetails =
+                    selectedBorrower.split("\\s*-\\s*", 2);
+
+                if (borrowerDetails.length != 2) {
+                    throw new IllegalArgumentException(
+                        "Invalid borrower selection."
+                    );
+                }
+
+                int borrowerID =
+                    Integer.parseInt(borrowerDetails[0].trim());
+
+                String borrowerName =
+                    borrowerDetails[1].trim();
+
+                // Principal Amount
+                double principalAmount =
+                    Double.parseDouble(
+                        txtPrincipalAmount.getText().trim()
+                    );
+
+                // Interest Type
+                String selectedInterestType =
+                    String.valueOf(cboInterestType.getSelectedItem());
+
+                if (selectedInterestType.isBlank()) {
+                    throw new IllegalArgumentException(
+                        "Please select an interest type."
+                    );
+                }
+
+                // Convert to the format expected by LoanAccountDetails
+                String interestType =
+                    selectedInterestType.replaceAll("\\s+", "");
+
+                // Interest Rate
+                double interestRate =
+                    Double.parseDouble(
+                        txtInterestRate.getText().trim()
+                    );
+
+                // Time
+                double time =
+                    Double.parseDouble(txtTime.getText().trim());
+
+                String timeType =
+                    String.valueOf(cboTimeUnit.getSelectedItem());
+
+                // Date
+                LocalDate dateOfStart =
+                    LocalDate.parse(
+                        txtDate.getText().trim(),
+                        formatter
+                    );
+
+                // Loan Status
+                String loanStatus =
+                    String.valueOf(cboLoanStatus.getSelectedItem());
+
+                // Validate selections
+                if (timeType.isBlank() || loanStatus.isBlank()) {
+                    throw new IllegalArgumentException(
+                        "Please complete all selections."
+                    );
+                }
+
+                // Validate numeric values
+                if (!Double.isFinite(principalAmount)
+                    || !Double.isFinite(interestRate)
+                    || !Double.isFinite(time)
+                    || principalAmount <= 0
+                    || interestRate < 0
+                    || time <= 0) {
+
+                    throw new IllegalArgumentException(
+                        "Please enter valid numeric values."
+                    );
+                }
+
+                // Create Loan Account
+                loanAccountPanel.createAccount_temp(
+                    borrowerID,
+                    borrowerName,
+                    principalAmount,
+                    interestType,
+                    interestRate,
+                    time,
+                    timeType,
+                    dateOfStart,
+                    loanStatus
+                );
+
+                // Close Dialog
+                Window window =
+                    SwingUtilities.getWindowAncestor(this);
+
+                if (window != null) {
+                    window.dispose();
+                }
+
+            } catch (NumberFormatException ex) {
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter valid numeric values.",
+                    "Invalid Input",
+                    JOptionPane.ERROR_MESSAGE
+                );
+
+            } catch (java.time.format.DateTimeParseException ex) {
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter a valid date using MM/dd/yyyy.",
+                    "Invalid Date",
+                    JOptionPane.ERROR_MESSAGE
+                );
+
+            } catch (IllegalArgumentException ex) {
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    ex.getMessage(),
+                    "Invalid Input",
+                    JOptionPane.ERROR_MESSAGE
+                );
+            }
+        });
+
+        cancelCreation.addActionListener(e -> {
+
+            Window window =
+                SwingUtilities.getWindowAncestor(this);
+
+            if (window != null) {
+                window.dispose();
+            }
+        });
     }
 }

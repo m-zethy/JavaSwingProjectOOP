@@ -7,9 +7,11 @@ public class IdGenerator {
     
     private final String idGeneratorBorrower = "data/idGenerator/borrowerID.dat";
     private final String idGeneratorLoanAccount = "data/idGenerator/loanAccountID.dat";
+    private final String idGeneratorPayment = "data/idGenerator/paymentID.dat";
     
     private int idGeneratorBorrowerCounter = 0;
     private int idGeneratorLoanAccountCounter = 0;
+    private int idGeneratorPaymentCounter = 0;
     
     public IdGenerator() {
         try {
@@ -17,6 +19,7 @@ public class IdGenerator {
             
             getIdGeneratorBorrowerCounts();
             getIdGeneratorLoanAccountCounts();
+            getIdGeneratorPaymentCounts();
         }
         catch (IOException e) {
             e.printStackTrace();
@@ -82,6 +85,46 @@ public class IdGenerator {
     public int newIdGeneratorLoanAccount() {
         int newCount = ++idGeneratorLoanAccountCounter;
         setIdGeneratorLoanAccountCounts();
+        return newCount;
+    }
+    
+    public void getIdGeneratorPaymentCounts() {
+
+        File file = new File(idGeneratorPayment);
+
+        if (!file.exists()) {
+            idGeneratorPaymentCounter = 1000;
+            return;
+        }
+
+        try (DataInputStream counter =
+                new DataInputStream(new FileInputStream(idGeneratorPayment))) {
+
+            idGeneratorPaymentCounter = counter.readInt();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void setIdGeneratorPaymentCounts() {
+
+        try (DataOutputStream writer =
+                new DataOutputStream(new FileOutputStream(idGeneratorPayment))) {
+
+            writer.writeInt(idGeneratorPaymentCounter);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public int newIdGeneratorPayment() {
+
+        int newCount = ++idGeneratorPaymentCounter;
+
+        setIdGeneratorPaymentCounts();
+
         return newCount;
     }
      

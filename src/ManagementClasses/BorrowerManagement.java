@@ -144,4 +144,19 @@ public class BorrowerManagement {
         return borrowersContainer;
     }
     
+    public static ArrayList<String> getBorrowerID_Name() {
+    
+        ArrayList<String> borrowers = new ArrayList<>();
+        
+        for (BorrowerDetails borrower : borrowersContainer.values()) {
+        
+            String borrowerID = String.valueOf(borrower.getBorrowerID());
+            String borrowerName = borrower.getBorrowerName();
+            
+            borrowers.add(borrowerID + " - " + borrowerName);
+        }
+        
+        return borrowers;
+    }
+    
 }

@@ -9,6 +9,7 @@ public class FileAccountRepository {
 
     private final String borrowerFile = "data/borrowers.dat";
     private final String loanAccountFile = "data/loanAccounts.dat";
+    private final String paymentFile = "data/payments.dat";
 
     // Constructor
     public FileAccountRepository() {
@@ -96,5 +97,43 @@ public class FileAccountRepository {
         }
     }
 
+    // ==========================================
+    // PAYMENT FILE OPERATIONS
+    // ==========================================
+
+    // Save payments
+    public void savePayments(HashMap<Integer, PaymentDetails> payments) {
+
+        try (ObjectOutputStream output =
+                new ObjectOutputStream(new FileOutputStream(paymentFile))) {
+
+            output.writeObject(payments);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Load payments
+    @SuppressWarnings("unchecked")
+    public HashMap<Integer, PaymentDetails> loadPayments() {
+
+        File file = new File(paymentFile);
+
+        if (!file.exists()) {
+            return new HashMap<Integer, PaymentDetails>();
+        }
+
+        try (ObjectInputStream input =
+                new ObjectInputStream(new FileInputStream(file))) {
+
+            return (HashMap<Integer, PaymentDetails>) input.readObject();
+
+        } catch (IOException | ClassNotFoundException e) {
+            e.printStackTrace();
+            return new HashMap<Integer, PaymentDetails>();
+        }
+    }
+    
 }
 

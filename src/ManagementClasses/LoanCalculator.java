@@ -1,14 +1,8 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package ManagementClasses;
 
-/**
- *
- * @author Mohammad Dimalanta
- */
-public class LoanCalculator {
+import java.io.Serializable;
+
+public class LoanCalculator implements Serializable{
     
     public double calculateSimpleInterest(double principalAmount, double annualInterestRate_Decimal, double numberOfYears) {
         return principalAmount * annualInterestRate_Decimal * numberOfYears;
