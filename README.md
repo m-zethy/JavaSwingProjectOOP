@@ -12,11 +12,11 @@ The course did not require a database, so this version uses file storage. The la
 
 ## Project Series
 
-1. **Java Swing with file storage** (you are here)
-2. Java Swing with MySQL
-3. API in pure Java (unfinished)
-4. REST API with Spring Boot
-5. Java Swing client application
+1. [**Java Swing with file storage**](https://github.com/m-zethy/JavaSwingProjectOOP) (you are here)
+2. [Java Swing with MySQL](https://github.com/m-zethy/LoanManagementSystem-IntegratedSQL)
+3. [API in pure Java](https://github.com/m-zethy/LoanManagementSystemAPI-PureJava) (unfinished)
+4. [REST API with Spring Boot](https://github.com/m-zethy/LoanManagementSystemAPI-SpringBoot)
+5. [Java Swing client application](https://github.com/m-zethy/LoanManagementSystemAPI-ClientSide)
 
 ## Features
 
